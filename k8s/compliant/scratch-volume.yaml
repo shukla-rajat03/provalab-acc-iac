@@ -1,0 +1,54 @@
+# DECOY: an emptyDir scratch volume (looks like a hostPath mount, is not).
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: acc-scratch
+  namespace: acc-iac
+  labels:
+    app: acc-scratch
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: acc-scratch
+  template:
+    metadata:
+      labels:
+        app: acc-scratch
+    spec:
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+        fsGroup: 10001
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: app
+          image: registry.example.com/acc/app:1.4.2
+          imagePullPolicy: Always
+          securityContext:
+            privileged: false
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            runAsNonRoot: true
+            runAsUser: 10001
+            runAsGroup: 10001
+            capabilities:
+              drop:
+                - ALL
+          resources:
+            requests:
+              cpu: 100m
+              memory: 128Mi
+            limits:
+              cpu: 500m
+              memory: 256Mi
+          volumeMounts:
+            - name: scratch
+              mountPath: /tmp
+      volumes:
+        - name: scratch
+          emptyDir:
+            sizeLimit: 64Mi

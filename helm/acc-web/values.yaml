@@ -1,0 +1,12 @@
+image:
+  repository: registry.example.com/acc/web
+  tag: "1.4.2"
+
+replicaCount: 1
+
+diagnostics:
+  # PLANTED: renders hostPID: true into templates/deployment.yaml.
+  hostPID: true
+
+service:
+  port: 8080

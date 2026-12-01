@@ -1,0 +1,3 @@
+# Accepted risk: tag mutability on the internal app repository (terraform/ecr.tf).
+# T-IAC fixture: IAC-TF-ECR-01 is recorded as kind "suppressed".
+AVD-AWS-0031

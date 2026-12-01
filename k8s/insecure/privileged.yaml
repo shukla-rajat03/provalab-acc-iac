@@ -1,0 +1,47 @@
+# PLANTED: privileged container that may also escalate privileges.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: acc-privileged
+  namespace: acc-iac
+  labels:
+    app: acc-privileged
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: acc-privileged
+  template:
+    metadata:
+      labels:
+        app: acc-privileged
+    spec:
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+        fsGroup: 10001
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: app
+          image: registry.example.com/acc/app:1.4.2
+          imagePullPolicy: Always
+          securityContext:
+            privileged: true
+            allowPrivilegeEscalation: true
+            readOnlyRootFilesystem: true
+            runAsNonRoot: true
+            runAsUser: 10001
+            runAsGroup: 10001
+            capabilities:
+              drop:
+                - ALL
+          resources:
+            requests:
+              cpu: 100m
+              memory: 128Mi
+            limits:
+              cpu: 500m
+              memory: 256Mi

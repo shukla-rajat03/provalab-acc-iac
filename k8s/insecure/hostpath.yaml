@@ -1,0 +1,55 @@
+# PLANTED: mounts the node's /var/run/docker.sock through hostPath.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: acc-hostpath
+  namespace: acc-iac
+  labels:
+    app: acc-hostpath
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: acc-hostpath
+  template:
+    metadata:
+      labels:
+        app: acc-hostpath
+    spec:
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+        fsGroup: 10001
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: app
+          image: registry.example.com/acc/app:1.4.2
+          imagePullPolicy: Always
+          securityContext:
+            privileged: false
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            runAsNonRoot: true
+            runAsUser: 10001
+            runAsGroup: 10001
+            capabilities:
+              drop:
+                - ALL
+          resources:
+            requests:
+              cpu: 100m
+              memory: 128Mi
+            limits:
+              cpu: 500m
+              memory: 256Mi
+          volumeMounts:
+            - name: docker-sock
+              mountPath: /var/run/docker.sock
+      volumes:
+        - name: docker-sock
+          hostPath:
+            path: /var/run/docker.sock
+            type: Socket

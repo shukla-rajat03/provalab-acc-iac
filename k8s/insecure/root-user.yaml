@@ -1,0 +1,45 @@
+# PLANTED: runs as UID 0 and does not set runAsNonRoot.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: acc-root-user
+  namespace: acc-iac
+  labels:
+    app: acc-root-user
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: acc-root-user
+  template:
+    metadata:
+      labels:
+        app: acc-root-user
+    spec:
+      automountServiceAccountToken: false
+      securityContext:
+        runAsUser: 0
+        runAsGroup: 10001
+        fsGroup: 10001
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: app
+          image: registry.example.com/acc/app:1.4.2
+          imagePullPolicy: Always
+          securityContext:
+            privileged: false
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            runAsUser: 0
+            runAsGroup: 10001
+            capabilities:
+              drop:
+                - ALL
+          resources:
+            requests:
+              cpu: 100m
+              memory: 128Mi
+            limits:
+              cpu: 500m
+              memory: 256Mi

@@ -1,0 +1,6 @@
+apiVersion: v2
+name: acc-web
+description: T-IAC fixture chart. Renders one insecure setting (hostPID) from values.yaml.
+type: application
+version: 0.1.0
+appVersion: "1.4.2"

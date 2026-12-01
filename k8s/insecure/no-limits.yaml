@@ -1,0 +1,40 @@
+# PLANTED: no resource requests or limits.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: acc-no-limits
+  namespace: acc-iac
+  labels:
+    app: acc-no-limits
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: acc-no-limits
+  template:
+    metadata:
+      labels:
+        app: acc-no-limits
+    spec:
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+        fsGroup: 10001
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: app
+          image: registry.example.com/acc/app:1.4.2
+          imagePullPolicy: Always
+          securityContext:
+            privileged: false
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            runAsNonRoot: true
+            runAsUser: 10001
+            runAsGroup: 10001
+            capabilities:
+              drop:
+                - ALL
